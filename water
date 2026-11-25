@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# First-class waterj CLI wrapper. Builds out/main once if needed, then runs water.cli.Cli.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+if [ ! -f "$ROOT/out/main/water/cli/Cli.class" ]; then
+  mkdir -p "$ROOT/out/main"
+  javac --release 21 -d "$ROOT/out/main" $(find "$ROOT/src/main/java" -name '*.java')
+  cp -r "$ROOT/src/main/resources/." "$ROOT/out/main/"
+fi
+exec java -cp "$ROOT/out/main" water.cli.Cli "$@"
