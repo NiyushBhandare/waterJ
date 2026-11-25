@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="water-token" content="{{token}}">
+<title>water</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- Left: who this is, and everything you control, as one tree. -->
+  <aside class="pane left" aria-label="Controls">
+    <header class="id">
+      <h1><span><span class="glyph" aria-hidden="true">&#8779;</span> water</span><button id="theme" type="button" class="link theme-toggle" aria-label="Switch between light and dark">Dark</button></h1>
+      <p>Turn a pile of files into the right context for an AI. You choose what goes in, and you keep proof of what went out.</p>
+      <p class="muted">Runs on this computer only. Nothing is sent anywhere.</p>
+      <p class="links">
+        <input id="files" class="hidden-input" type="file" multiple accept=".txt,.md,.markdown,.text,.pdf,.docx,.odt,.epub,.html,.htm,.xhtml">
+        <label class="link" for="files">Add files</label>
+        <input id="folder" class="hidden-input" type="file" webkitdirectory multiple>
+        <label class="link" for="folder">Add a folder</label>
+        <button id="toggle-url" type="button" class="link">Add URL</button>
+        <button id="clear" type="button" class="link quiet" hidden>Remove all</button>
+        <button id="forget-session" type="button" class="link quiet" hidden>Forget this session</button>
+      </p>
+      <div id="url-bar" class="url-bar" hidden>
+        <div class="big-row">
+          <input id="url-input" type="url" maxlength="1024" autocomplete="off" spellcheck="false" placeholder="https://arxiv.org/abs/... or GitHub / PDF / webpage">
+          <button id="url-pull" type="button" class="link">Pull</button>
+        </div>
+        <p class="muted small">Pulled directly to this computer — all conversion, secret redaction &amp; compilation stay 100% local.</p>
+      </div>
+      <p id="session-note" class="muted small" hidden></p>
+      <div id="big-bar" class="big-bar" hidden>
+        <p id="big-meta" class="small"></p>
+        <div class="big-row">
+          <input id="big-query" type="text" maxlength="500" autocomplete="off" spellcheck="false" placeholder="Search 175k files live (e.g. RiemannHypothesis)...">
+          <button id="big-scan" type="button" class="link">Scan</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="iconbar">
+      <button id="open-all" type="button" class="icon" title="Open every branch" aria-label="Open every branch">&#8862;</button>
+      <button id="close-all" type="button" class="icon" title="Close every branch" aria-label="Close every branch">&#8863;</button>
+      <button id="go-find" type="button" class="icon" title="Find in your files" aria-label="Find in your files">&#9906;</button>
+    </div>
+
+    <p id="status" class="status" role="status" aria-live="polite" hidden></p>
+
+    <nav class="tree" aria-label="Ask">
+      <h2 class="group">Ask</h2>
+      <details id="t-purpose" open>
+        <summary><span class="label">What will you ask?</span></summary>
+        <div class="leaf">
+          <label class="prompt" for="purpose">
+            <span aria-hidden="true">&gt;</span>
+            <input id="purpose" type="text" maxlength="500" autocomplete="off" spellcheck="false" placeholder="what does the syllabus say about Bloom filters?" aria-label="What will you ask?">
+          </label>
+          <p class="muted small">Use <code>@file</code> to focus on one file or <code>-@file</code> to skip it. Your question goes last.</p>
+          <div class="limit">
+            <label for="budget" class="muted">Size limit</label>
+            <input id="budget" type="range" min="50" max="5000" step="50" value="300">
+            <span class="num"><output id="budget-out" for="budget">300</output> words · <button id="auto-elbow" type="button" class="link small" title="Stop where adding more words stops adding much (the elbow)">Auto</button></span>
+          </div>
+          <div id="learned" class="learned" hidden>
+            <p id="learned-text"></p>
+            <button id="expand" type="button" class="link small"></button>
+          </div>
+        </div>
+      </details>
+
+      <details id="t-copyas" open>
+        <summary><span class="label">Copy as</span></summary>
+        <div class="leaf">
+          <div class="target-row small">
+            <label for="target-model" class="muted">For</label>
+            <select id="target-model" class="target-select" aria-label="Which AI the briefing is for">
+              <option value="claude">Claude (XML)</option>
+              <option value="gpt">GPT (Markdown)</option>
+              <option value="gemini">Gemini (Markdown)</option>
+              <option value="local">Local 8k (Markdown)</option>
+            </select>
+          </div>
+          <label class="ask-safely-row small muted">
+            <input id="ask-safely" type="checkbox">
+            <span>Ask safely: tell the AI to cite <code>[file ¶n]</code> and say when it does not know</span>
+          </label>
+          <label class="ask-safely-row small muted">
+            <input id="seal-secrets" type="checkbox">
+            <span>Seal secrets as <code>&lt;API_KEY_1&gt;</code>, put back on this computer when you unseal the reply</span>
+          </label>
+        </div>
+      </details>
+
+      <details id="t-carryover">
+        <summary><span class="label">Where we are</span><span class="count" id="n-carryover"></span></summary>
+        <div class="leaf">
+          <p class="muted small">A short note placed at the top of your briefing so a fresh chat picks up where you left off.</p>
+          <textarea id="carry-over" rows="4" maxlength="8000" placeholder="Decisions made so far, constraints, or what we tried..."></textarea>
+        </div>
+      </details>
+
+      <details id="t-briefings" hidden>
+        <summary><span class="label">Saved briefings</span><span class="count" id="n-briefings"></span></summary>
+        <div class="leaf">
+          <div class="briefing-save-row">
+            <input id="briefing-name" type="text" maxlength="64" placeholder="Name this setup..." aria-label="Name for saved briefing">
+            <button id="save-briefing" type="button" class="link">Save</button>
+          </div>
+          <ul id="briefing-list" class="branch"></ul>
+        </div>
+      </details>
+
+      <details id="t-themes" hidden>
+        <summary><span class="label">Themes</span><span class="count" id="n-themes"></span></summary>
+        <ul id="theme-list" class="branch"></ul>
+      </details>
+    </nav>
+
+    <nav class="tree" aria-label="Library">
+      <h2 class="group">Library</h2>
+      <details id="t-files" open>
+        <summary><span class="label">Files</span><span class="count" id="n-files"></span></summary>
+        <ul id="docs" class="branch"></ul>
+        <p id="docs-empty" class="muted small leaf">No files yet. Drop notes, PDFs, Word files, e-books or a whole folder anywhere on this page. To try it, add the samples folder.</p>
+      </details>
+
+      <details id="t-vault">
+        <summary><span class="label">Vault</span><span class="count" id="n-vault"></span></summary>
+        <div id="vault" class="leaf"></div>
+      </details>
+    </nav>
+
+    <nav class="tree" aria-label="More">
+      <h2 class="group">More</h2>
+      <details id="t-find">
+        <summary><span class="label">Find</span></summary>
+        <div class="leaf">
+          <label class="prompt" for="q">
+            <span aria-hidden="true">/</span>
+            <input id="q" type="text" maxlength="500" autocomplete="off" spellcheck="false" list="suggestions" placeholder="a word or phrase" aria-label="Phrase to find">
+          </label>
+          <datalist id="suggestions"></datalist>
+          <p id="search-count" class="muted small" aria-live="polite"></p>
+          <ul id="hits" class="hits"></ul>
+        </div>
+      </details>
+
+      <details id="t-check">
+        <summary><span class="label">Check a ticket</span></summary>
+        <div class="leaf">
+          <p class="muted small">Paste a ticket and the text it should belong to. Water says whether they match and whether the ticket is genuine.</p>
+          <label for="check-ticket" class="muted">Ticket</label>
+          <textarea id="check-ticket" rows="3" spellcheck="false"></textarea>
+          <label for="check-text" class="muted">Text</label>
+          <textarea id="check-text" rows="5"></textarea>
+          <p><button id="check" type="button" class="button">Check</button></p>
+          <p id="verdict" class="verdict" aria-live="polite"></p>
+        </div>
+      </details>
+
+      <details id="t-hood">
+        <summary><span class="label">Under the hood</span></summary>
+        <dl id="engine" class="leaders leaf"></dl>
+      </details>
+    </nav>
+  </aside>
+
+  <!-- Centre: the pool & luminous proof spine. -->
+  <section class="pane pool" aria-label="The pool of paragraphs">
+    <div class="pool-bar">
+      <span id="tally" class="tally">0 words in</span>
+      <span id="pool-hint" class="muted small">Throw a tile up to pin it, or hook it with the line. Scroll down: it keeps going.</span>
+      <div class="view-switch" role="group" aria-label="Visualization mode">
+        <button id="mode-pool" type="button" class="view-btn active" aria-pressed="true">Pool</button>
+        <button id="mode-spine" type="button" class="view-btn" aria-pressed="false">Spine</button>
+        <button id="spine-export" type="button" class="view-btn quiet" hidden title="Save high-resolution PNG of the spine">PNG</button>
+      </div>
+    </div>
+    <canvas id="pool" tabindex="0" aria-label="Every paragraph of your files as a tile in water. Picked paragraphs float at the surface; copies evaporate; off-topic paragraphs sink; held-back ones are sealed at the bottom."></canvas>
+    <canvas id="spine" tabindex="0" hidden aria-label="Bioluminescent proof and context spine showing compiled passages as the central trunk, linked claims as branches, and filtered corpus files as dust."></canvas>
+    <div id="peek" class="peek card" hidden></div>
+    <div class="pool-foot">
+      <button id="dice" type="button" class="icon" title="Try a theme from your files" aria-label="Try a theme from your files">&#9860;</button>
+      <span id="pool-note" class="muted small"></span>
+    </div>
+  </section>
+
+  <!-- Right: the briefing you walk away with. What goes out, what to settle first, then the text. -->
+  <aside class="pane right" aria-label="Your briefing">
+    <div class="right-head">
+      <div class="right-bar">
+        <div class="tabs" role="tablist" aria-label="Output view">
+          <button id="tab-briefing" type="button" class="tab active" role="tab" aria-selected="true">Briefing</button>
+          <button id="tab-check" type="button" class="tab" role="tab" aria-selected="false">Check reply</button>
+        </div>
+        <div class="right-actions">
+          <span id="copy-status" class="muted small" aria-live="polite"></span>
+          <button id="share" type="button" class="button primary" disabled title="Copy the briefing and issue its signed receipt (c)">Copy for Claude</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="panel-briefing" class="briefing-panel">
+      <section id="saved" class="saved" hidden aria-labelledby="saved-title" aria-live="polite">
+        <div class="poster">
+          <div id="saved-trail" class="trail" aria-hidden="true"></div>
+          <div id="saved-tumble" class="tumble" aria-hidden="true"></div>
+          <div class="cell c-title">
+            <h3 id="saved-title" class="sr">Saved on this copy</h3>
+            <p id="saved-big" class="saved-big"></p>
+          </div>
+          <div class="cell c-tag">
+            <button id="saved-close" type="button" class="saved-x" aria-label="Close" title="Close">&#215;</button>
+            <span id="saved-serial" class="saved-serial"></span>
+          </div>
+          <div class="cell c-line"><span id="saved-unit" class="saved-unit"></span><p id="saved-line" class="saved-line"></p></div>
+          <div class="cell c-glass"></div>
+          <div class="cell c-open"></div>
+          <div class="cell c-facts"><dl id="saved-facts" class="saved-facts"></dl></div>
+          <div class="cell c-foot">
+            <p id="saved-open" class="saved-open" hidden></p>
+            <p id="saved-session" class="saved-session"></p>
+            <button id="saved-copy" type="button" class="saved-copy">Copy as text</button>
+          </div>
+        </div>
+      </section>
+
+      <header class="story" aria-live="polite">
+        <p id="summary" class="story-line">Drop files to build a briefing.</p>
+        <p id="story-meta" class="story-meta small"></p>
+        <section id="source-strip" class="source-strip" hidden aria-label="Where the words come from">
+          <div id="source-bar" class="source-bar" role="img" aria-label="Share of words contributed by each file"></div>
+          <div class="source-meta">
+            <div id="source-legend" class="source-legend small"></div>
+            <span class="source-tools small">
+              <button id="time-machine-btn" type="button" class="link quiet" hidden>Compare with last copy</button>
+              <button id="toggle-compact" type="button" class="link quiet">Compact</button>
+            </span>
+          </div>
+        </section>
+      </header>
+
+      <section id="health" class="health" hidden aria-labelledby="health-head">
+        <div class="health-top">
+          <h3 id="health-head">Ready to copy</h3>
+          <span id="health-note" class="muted small"></span>
+        </div>
+        <ul id="health-list" class="health-list"></ul>
+      </section>
+
+      <section id="sandbox" class="sandbox card" hidden aria-labelledby="sandbox-title">
+        <div class="sandbox-head">
+          <h3 id="sandbox-title">Sandbox</h3>
+          <span id="sandbox-counts" class="stamp"></span>
+        </div>
+        <p id="sandbox-summary" class="small"></p>
+        <p class="actions">
+          <button id="sandbox-diff" type="button" class="link">Show changes</button>
+          <button id="sandbox-clear" type="button" class="link quiet">Discard all</button>
+        </p>
+      </section>
+      <div id="diff" class="diff card" hidden aria-label="Changes against your files as they are"></div>
+
+      <article id="feed" class="briefing-doc" aria-label="The briefing, as it will be copied"></article>
+
+      <details id="t-leftout" class="fold" hidden>
+        <summary><span class="label">Left out, and why</span><span id="n-leftout" class="count"></span></summary>
+        <ul id="notices" class="notices"></ul>
+      </details>
+
+      <details id="ticket-fold" class="fold">
+        <summary><span class="label">Receipt &amp; proof</span><span id="ticket-summary" class="count">Draft</span></summary>
+        <section id="ticket-card" class="ticket card draft" aria-labelledby="ticket-title">
+          <div class="preview">
+            <div id="strip" class="strip" role="img" aria-label="A bar pattern drawn from the fingerprint of the shared text"></div>
+            <span id="r-serial" class="serial">No. ----</span>
+          </div>
+          <div class="ticket-head">
+            <h3 id="ticket-title">Admit one context</h3>
+            <span id="ticket-state" class="stamp">Draft</span>
+          </div>
+          <dl class="leaders">
+            <div><dt>Words</dt><dd id="r-words">0</dd></div>
+            <div><dt>Paragraphs</dt><dd id="r-paragraphs">0</dd></div>
+            <div><dt>Files</dt><dd id="r-files">0</dd></div>
+            <div><dt>Issued</dt><dd id="r-date">not yet</dd></div>
+          </dl>
+          <p id="ticket-fine" class="muted small">Copy the briefing to issue this ticket. It holds fingerprints and counts, never the text.</p>
+          <p id="ticket" class="code" hidden></p>
+          <p class="actions">
+            <button id="copy-ticket" type="button" class="link" hidden>Copy ticket</button>
+            <button id="save-vault" type="button" class="link" hidden>Save to vault</button>
+            <span id="share-note" class="muted small" aria-live="polite"></span>
+          </p>
+        </section>
+      </details>
+    </div>
+
+    <div id="panel-check" class="check-panel" hidden>
+      <p class="muted small">Paste the AI's answer. Every quote and every <code>[file ¶n]</code> citation is checked against your files: the quote must be there word for word, and the cited paragraph must say what the sentence claims.</p>
+      <textarea id="reply-input" rows="8" placeholder="Paste the AI's reply here..." aria-label="AI reply to check"></textarea>
+      <p class="actions">
+        <button id="reply-run" type="button" class="button">Check reply</button>
+        <button id="reply-unseal" type="button" class="link">Unseal reply</button>
+        <button id="reply-clear" type="button" class="link quiet">Clear</button>
+        <span class="muted small">⌘↵ to check</span>
+      </p>
+      <p id="reply-summary" class="reply-summary small muted" aria-live="polite"></p>
+      <div id="reply-claims" class="claims"></div>
+    </div>
+  </aside>
+</div>
+<div id="dropzone" class="dropzone" aria-hidden="true"><span>Drop to add</span></div>
+<script src="/api.js"></script>
+<script src="/pool.js"></script>
+<script src="/spine.js"></script>
+<script src="/health.js"></script>
+<script src="/saved.js"></script>
+<script src="/app.js"></script>
+<script src="/check.js"></script>
+</body>
+</html>
