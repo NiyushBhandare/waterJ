@@ -1,0 +1,27 @@
+{
+  "description": "water adds the paragraphs from your notes that answer each prompt, holds back secrets, and tells Claude when its sources disagree.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${HOME}/.local/bin/water hook session-start",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${HOME}/.local/bin/water hook user-prompt",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

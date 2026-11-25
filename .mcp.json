@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "water": {
+      "command": "water",
+      "args": ["mcp"]
+    }
+  }
+}

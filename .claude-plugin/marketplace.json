@@ -1,0 +1,15 @@
+{
+  "name": "waterj",
+  "owner": {
+    "name": "Niyush Bhandare"
+  },
+  "description": "Official plugin marketplace for water — local, deterministic AI context compiler and citation verifier.",
+  "plugins": [
+    {
+      "name": "water",
+      "version": "2.0.0",
+      "description": "Auto-inject deduplicated, secret-safe context into Claude Code & T3 Code, detect conflicting drafts/numbers, and verify every [file ¶n] quote.",
+      "source": "./"
+    }
+  ]
+}
