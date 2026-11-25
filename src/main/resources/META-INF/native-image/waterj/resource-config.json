@@ -1,0 +1,8 @@
+{
+  "resources": {
+    "includes": [
+      {"pattern": "\\Qweb/\\E.*"},
+      {"pattern": "\\Qskill/SKILL.md\\E"}
+    ]
+  }
+}
