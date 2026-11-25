@@ -1,0 +1,19 @@
+# License — Functional Source License, Version 1.1, MIT Future License (FSL-1.1-MIT)
+
+SPDX-License-Identifier: FSL-1.1-MIT
+
+- **Licensor:** Niyush Bhandare
+- **Software:** waterj (Water, the Java edition)
+- **Copyright:** Copyright (c) 2026 Niyush Bhandare
+- **Change License:** MIT License (automatic conversion on the Change Date)
+- **Change Date:** Two (2) years after the release date of each published version
+
+## Summary (non-binding)
+
+waterj is **source-available** ("fair source") software — **free for personal and internal professional use** — under the Functional Source License, Version 1.1, MIT Future License (`FSL-1.1-MIT`).
+
+- You may read, run, modify, and use waterj freely for personal projects, study, and internal work inside any organization.
+- You may **not** offer waterj (or a derivative) as a competing commercial product, hosted service, or paid embedded component without a separate commercial license (see `COMMERCIAL.md`).
+- Each release automatically converts to the permissive MIT License exactly two years after its release date.
+
+> **Release note before publishing publicly:** Replace this summary stub with the official verbatim text from <https://fsl.software/FSL-1.1-MIT.template.md> (with Licensor `Niyush Bhandare` and copyright year `2026`) and verify any institutional coursework IP requirements before commercial licensing.
