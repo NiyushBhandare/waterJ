@@ -1,0 +1,8 @@
+out/
+.DS_Store
+*.class
+*.jar
+.waterj-off
+CIA3_PLAN.md
+WATERJ_PLAN.md
+HANDOFF.md
