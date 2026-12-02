@@ -1,18 +1,21 @@
 # water (`waterj`)
 
-**A local privacy firewall & fact-checker for Claude, T3 Code, Codex, and Cursor.**
+**A local, zero-dependency context compiler, privacy firewall, and citation verifier for AI workflows.**
 
-Seals your secrets before they leave your machine, catches misquoted PDFs and docs in 3 ms, and cuts wasted prompt tokens — 100% local, deterministic, zero third-party code dependencies.
+Compresses anything from a small notes folder to a **1 GB / 175,000-file archive** into minimal, grounded context in seconds — holds back or seals secrets in RAM, flags clashing drafts and disagreeing numbers before anything leaves your machine, and verifies every AI quote and `[file ¶n]` citation in ~3 ms.
 
-> **CIA 3 Academic Deliverables:** [Project Proposal (PDF)](docs/CIA3_PROPOSAL.pdf) · [Technical Report (PDF)](docs/CIA3_TECHNICAL_REPORT.pdf) · [Printable Handbook](docs/WATER_GUIDE.pdf) · [Quickstarts](docs/QUICKSTART.md)  
-> **Authors:** Niyush Bhandare (`2409222`) &amp; Aditya Prasad (`2409084`)  
-> **License:** Source-available (**FSL-1.1-MIT**) — free for personal and internal professional use, converting automatically to MIT two years after each release. See [LICENSE](LICENSE) and [COMMERCIAL.md](COMMERCIAL.md).
+- **Pure Java 21 + Vanilla JS** — zero external JARs, zero npm packages, zero vector DB, zero cloud calls
+- **291 automated tests passing in ~8 s** (`javac --release 21 -Xlint:all -Werror`, `-ea`, mutation suite)
+- **One deterministic core** powering an interactive terminal shell, one-shot CLI/dossier pipes, a local loopback Web Workbench (`Pool` + `Spine`), and native **Claude Desktop / Claude Code / Codex / Cursor** MCP + hooks
+- **License:** [MIT](LICENSE) · **Quickstarts:** [docs/QUICKSTART.md](docs/QUICKSTART.md) · **Handbook:** [docs/WATER_GUIDE.pdf](docs/WATER_GUIDE.pdf)
+
+![water Web Workbench — Bioluminescent Spine view on a 175,190-file (983 MB) Lean 4 archive](docs/screenshots/water-spine.png)
 
 ---
 
-## Install & Plug Into Claude / T3 Code in 20 Seconds
+## Install & Plug Into Claude Code / Claude Desktop / Cursor in 20 Seconds
 
-Requires **JDK 21+** (zero build tools, zero external JARs):
+Requires **JDK 21+** (no Maven, no Gradle, no external runtime):
 
 ```zsh
 ./install.sh
@@ -21,73 +24,101 @@ water config library ~/Notes
 water init-agent --global
 ```
 
-Restart Claude Desktop (`⌘Q` → reopen), Claude Code, T3 Code, Codex, or Cursor. You immediately get:
-1. **Secret Firewall (`--seal` / `/seal`):** Automatically holds back API keys, DB URLs, JWTs, PEM blocks, and high-entropy `.env` values — or replaces them in RAM (`<API_KEY_1>`, `<DB_URL_1>`) and unseals the AI's reply locally.
-2. **Instant AI Fact-Checking (`water check` & MCP `check_answer`):** Verifies every `[file ¶n]` citation and quote against your real local PDFs and notes in ~3 ms — catching exact matches, 1-word altered lies (with inline Myers diff), and hallucinations.
-3. **Send-Once Auto-Context & Conflict Radar:** Injects only relevant deduplicated paragraphs (61.6% multi-turn token reduction), flags conflicting drafts & disagreeing numbers, and lints `CLAUDE.md` / `AGENTS.md` / `.cursorrules`.
+Restart Claude Desktop (`Cmd+Q` -> reopen) or open a fresh `claude` terminal session. You immediately get:
+
+1. **Secret & Hidden-Text Firewall (`--seal` / `/seal`):** Holds back API keys, DB URLs, JWTs, PEM blocks, Luhn-valid cards, and high-entropy assignments — or seals them reversibly in RAM (`<API_KEY_1>`, `<DB_URL_1>`) and unseals replies locally. Flags concealed HTML/CSS prompt injections.
+2. **Instant Citation & Quote Verification (`water check` & MCP `check_answer`):** Checks every quote and `[file ¶n]` reference against your real local PDFs, docs, and code in ~3 ms — catching exact matches (`FOUND`), 1-word or altered-number lies (`CLOSE` with inline Myers word diff), and fabrications (`MISSING`).
+3. **Conflict Radar & Send-Once Context:** Flags conflicting drafts (MinHash LSH) and disagreeing numbers across files (`pricing-v1.md` vs `pricing-v2.md`), tracks already-sent paragraphs per session (`61.6%` multi-turn token reduction), and lints `CLAUDE.md` / `AGENTS.md` / `.cursorrules`.
 
 *(Want ~15 ms cold start with zero JVM? Build a standalone native binary with GraalVM: `./packaging/native-image.sh`.)*
 
 ---
 
-## What `water` Does
+## Real-World Stress Test: 1 GB / 175,190-File Archive
 
-### 1. Four Ways to Use One Deterministic Core
-- **Interactive Terminal HUD (`water`):** Nordic-styled live terminal workbench with flowing ASCII water emblem, live spectrum density bars, instant compile cards, `/copy`, `/budget auto`, `/semantic`, `/ask-safely`, `/check`, `/diff`, `/lint`.
-- **Hotkey & CLI Pipes (`water ask`):** `pbpaste | water ask --ask-safely --format md | pbcopy` (plus ready-made Raycast script in [packaging/raycast/water-ask.sh](packaging/raycast/water-ask.sh)).
-- **Zero-Paste Claude Code + MCP (`water init-agent`):** Installs non-destructive `SessionStart` / `UserPromptSubmit` hooks (send-once session ledger, *"updated since you saw it"* delta, 200 ms fail-safe, `water off` pause), a zero-dependency stdio MCP server (`water mcp`, 7 size-bounded tools), and portable `SKILL.md`.
-- **Local Web Workbench (`water ui --vault ~/Vault`):** Strictly loopback (`127.0.0.1`), per-session bearer token, strict CSP (`script-src 'self'`), live Auto-Elbow frontier slider, sandbox editing with Myers word diff, saved briefings, and Context Time Machine.
+To validate beyond toy Markdown folders, `water` was tested on Levent Alpöge's **983.0 MB / 175,190-file** Lean 4 Riemann Hypothesis formal proof archive:
 
-### 2. Built-In Algorithms (Zero Third-Party Dependencies)
+```zsh
+water dossier /path/to/archive "what is the main Riemann Hypothesis theorem statement and proof structure?" --budget 1200
+```
+
+| Approach | Tokens Sent | 1M Context Window Fit | Local Compute / Est. Input API (`@$8/1M`) |
+|---|---:|---|---:|
+| Raw archive (175,190 files · 983.0 MB) | ~294.5M tok | No (~295x over 1M limit) | ~$2,356 / pass |
+| `water dossier` evidence spine | **376 tok** (`99.999%` cut) | **Yes (0.04% of window)** | **3.75 s local ($0)** · **$0.003** |
+| `water dossier` full dossier (evidence + 10 theorems + bounds + Merkle root) | **~1,802 tok** | **Yes (0.18% of window)** | **3.75 s local ($0)** · **~$0.014** |
+
+Above 2,000 files or 64 MB, `BigCorpus` automatically engages a two-pass parallel streaming pre-filter across all CPU cores (with 512 KB bounded head buffers and character-trigram filename typo rescue) before running the full exact indexing and coverage pipeline on the top candidates.
+
+---
+
+## Four Surfaces, One Deterministic Core
+
+CLI, MCP, hooks, and Web UI invoke the exact same `water.Workspace` engine (`CliTest.cliMcpAndCoreProduceByteIdenticalContext` verifies byte-identical output across all surfaces):
+
+- **Interactive Terminal Shell (`water`):** Rounded welcome card with pre-flight conflict/secret notes, boxed prompt, `⏺` / `⎿` result blocks, `/dossier`, `/conflicts`, `/seal`, `/copy` saved card, `/check`, `/prove`, `/dash`, and ripple spinner.
+- **One-Shot CLI, Dossiers & Online Local Pull (`water dossier`, `water ask`, `water check`):**
+  - `water dossier demo-vault "what is the Pro plan pricing and database setup?" --seal`
+  - `water dossier https://arxiv.org/abs/2608.13637 "what fraction of zeros are simple?"` *(SSRF-hardened `https://` fetch -> converted, scanned, and compiled 100% locally)*
+  - `pbpaste | water ask --ask-safely --seal | pbcopy` *(plus Raycast script in [packaging/raycast/water-ask.sh](packaging/raycast/water-ask.sh))*
+- **Local Web Workbench (`water ui [--vault dir] [--big archive-dir]`):** Strictly loopback (`127.0.0.1`), per-session 256-bit bearer token, Host/Origin checks, strict CSP (`script-src 'self'`), interactive **Pool** and bioluminescent **Spine** (`PNG` export) views, **Add URL**, before-you-copy health strip, clickable `↔` cross-links, sandbox editing with Myers word diff, live **Check reply**, and Ed25519 signed tickets.
+- **Native Claude Code, Claude Desktop, Codex & Cursor Plugin (`water init-agent --global`):**
+  - **Stdio MCP Server (`water mcp`):** **10 annotated tools** (`inspect_corpus`, `list_conflicts`, `get_paragraphs`, `search_phrase`, `check_answer`, `list_briefings`, `compile_briefing`, `compile_dossier`, `fetch_url`, `verify_ticket`), **4 native MCP Prompts**, **2 live Resources** (`water://corpus/toc`, `water://corpus/conflicts`), and automatic `BigCorpus` streaming.
+  - **Hooks & Status Line:** Non-destructive `SessionStart` / `UserPromptSubmit` hooks (send-once ledger, hybrid semantic fallback, Merkle tag, quiet-by-default `systemMessage` only on clashing numbers), `water statusline`, and 6 slash commands (`/water-ask`, `/water-check`, `/water-conflicts`, `/water-dossier`, `/water-lint`, `/water-why`).
+
+---
+
+## Built-In Algorithms (Zero Third-Party Dependencies)
+
 | Stage | Capability | Algorithm / Technique | Complexity |
 |---|---|---|---|
-| **Convert** | PDF, DOCX, ODT, EPUB, HTML → Markdown | Custom PDF content-stream interpreter, streaming XML, HTML scanner | `O(n)` |
-| **Clean** | Exact duplicate removal | Keyed SipHash-2-4 Bloom filter + exact confirmation (Las Vegas) | `O(k)` / para |
-| **Clean** | Repeated-passage removal | Prefix-doubling Suffix Array + Kasai LCP | `O(n log n)` build, `O(n)` scan |
-| **Clean** | Conflicting drafts & near-duplicates | 60-perm MinHash + 20×3 LSH + Myers word diff | Sub-quadratic |
-| **Clean** | Numeric & date conflicts | Deterministic `(subject, value, unit)` extractor across files | `O(n)` |
-| **Trust** | Credential & hidden-text firewall | Bounded patterns + Luhn + Shannon-entropy `.env` + PDF/HTML/Unicode invisibles | `O(n)` |
-| **Trust** | Reversible pseudonymization | RAM-only session `<API_KEY_1>` / `<DB_URL_1>` / `<EMAIL_1>` seal & unseal | `O(n)` |
-| **Index** | Phrase search & autocomplete | Suffix array binary search + compressed RadixTrie top-`k` heap | `O(m log n)` / `O(k · depth)` |
-| **Compile** | Relevance, expansion & hybrid semantics | BM25 + corpus NPMI + optional `--semantic` (subword + Kanerva Random Indexing + optional loopback Ollama `/api/embed`) | `O(query · pool)` |
-| **Compile** | Budgeted selection & Auto-Elbow | Lazy-greedy submodular coverage (`≥ 31.6%`), `--precise` (`≥ 63.2%`), Kneedle auto-elbow, optional `--placement u-curve` | Sublinear lazy evaluations |
-| **Compile** | Prefix stability & multi-turn savings | `SessionLedger` (send-once) + `DeltaCompiler` (append-only LSM patches with auto-compaction) | `O(changed)` |
-| **Verify** | AI citation & misquote checker (`water check`) | Suffix array exact `FOUND` + bounded semi-global Levenshtein `CLOSE` with Myers diff + `MISSING` | `O(m log n)` |
-| **Verify** | Agent rules linter (`water lint-rules`) | Dead backtick paths, committed secrets, numeric clashes, MinHash duplicates, buried critical rules | `O(n)` |
-| **Seal** | Cryptographic receipts & proofs | Ed25519 signed `waterj1` tickets + RFC 6962 sorted SHA-256 `MerkleTree` inclusion & exclusion proofs (`water prove`) | `O(log N)` proof |
+| **Convert** | PDF, DOCX, ODT, EPUB, HTML -> Markdown | Custom PDF content-stream interpreter, streaming XML, HTML scanner | `O(n)` |
+| **Scale** | 1 GB / 175k-file corpus pre-filter | Parallel two-pass bounded streaming + char 3-gram fuzzy filename rescue | `O(files / cores)` |
+| **Clean** | Exact duplicate removal | Per-run keyed SipHash-2-4 Bloom filter + authoritative exact confirmation | `O(k)` / para |
+| **Clean** | Repeated-passage removal | Prefix-doubling Suffix Array + Kasai LCP over sentinel-separated corpus | `O(n log n)` / `O(n)` |
+| **Clean** | Conflicting drafts & near-duplicates | 64-hash MinHash + 16x4 LSH banding + exact Jaccard + Myers word diff | Sub-quadratic |
+| **Clean** | Numeric & date conflicts | Deterministic `(subject, value, unit)` cross-file conflict detector | `O(n)` |
+| **Trust** | Secret, hidden-text & SSRF firewall | Bounded regex + Luhn + Shannon entropy; RAM `<API_KEY_1>` seal; per-hop public-IP DNS check | `O(n)` |
+| **Index** | Phrase search & autocomplete | Suffix array binary search + path-compressed Radix Trie top-`k` heap | `O(m log n)` / `O(\|p\| + k log k)` |
+| **Compile** | Relevance, expansion & hybrid semantics | Okapi BM25 + corpus NPMI + 128-dim Kanerva Random Indexing (+ optional loopback Ollama `/api/embed`) | `O(query * pool)` |
+| **Compile** | Budgeted selection & Auto-Elbow | Khuller–Moss–Naor lazy greedy (`>= 31.6%`), `--precise` (`>= 63.2%`), Kneedle auto-elbow, `--placement u-curve` | Sublinear lazy evals |
+| **Compile** | Prefix stability & multi-turn savings | `SessionLedger` (send-once) + `DeltaCompiler` (append-only LSM patches with 35% auto-compaction) | `O(changed)` |
+| **Verify** | AI citation & misquote checker (`water check`) | Suffix array exact `FOUND` + anchor alignment & Myers word diff `CLOSE` + `MISSING` | `O(m log n)` |
+| **Seal** | Cryptographic receipts & proofs | Ed25519 signed `waterj1` tickets + RFC 6962 sorted SHA-256 `MerkleTree` (`water prove`) | `O(log N)` proof |
 
 ---
 
 ## Measured Proof (Apple Silicon · Java 25.0.4 · Seed `493`)
 
-All numbers below come directly from `./bench.sh` ([results/bench.md](results/bench.md)) and `./eval.sh` ([results/eval.md](results/eval.md)) — including where waterj loses.
+All numbers below come directly from `./bench.sh` ([results/bench.md](results/bench.md)) and `./eval.sh` ([results/eval.md](results/eval.md)) — including honest cases where `water` loses.
 
 ### Algorithmic Scaling (`./bench.sh`)
+
 | Benchmark | Measured Result | Honest Caveat |
 |---|---|---|
-| Suffix Array (`a^n`, n=32k) | **2.0 ms** vs naive 237.4 ms (**116.2× faster**) | 4M random tokens in 290.5 ms |
-| Kasai LCP (`a^n`, 500k → 4M) | 1.1 → 2.2 → 4.9 → **9.9 ms** | Exact linear `~2.1×` per doubling |
-| Phrase Search (200 queries, n=4M) | **0.04 ms** vs KMP 1,748.5 ms (**46,065× faster**) | Amortizes SA build after a few queries |
-| Bloom Filter vs HashSet (1M) | **1.19 MB** vs 66.1 MB (**55.2× smaller**) | Measured FPR `0.0102` vs `0.0100` theory |
-| MinHash LSH vs Pairwise (6,000 ¶) | **27.6 ms** vs 3,195.9 ms (**116.0× faster**) | `307/307` near-duplicate pairs found |
-| RadixTrie vs Plain Trie (500k) | **113.8 MB** vs 405.9 MB (**3.57× less RAM**) | **1.5× faster** queries (`13.54` vs `20.47 ms`) |
-| Lazy Greedy vs Plain Greedy (16k ¶) | **15.2 ms** vs 2,004.4 ms (**132× faster**) | Identical submodular selection |
-| Precise Coverage (≤3 seeds, 100 runs) | **100/100 optimal** (worst `1.000`) | Fast greedy: `51/100` optimal (worst `0.829`) |
-| Myers Diff vs LCS DP (32k words) | **0.39 ms** vs 297.95 ms (**765× faster** on similar text) | **24–55× slower** than DP on unrelated texts |
-| PDF to Markdown (1,000 pages) | **119.6 ms** (`0.12 ms/page`) | Zero external PDF dependencies |
+| Suffix Array (`a^n`, `n=32k`) | **2.0 ms** vs naive 234.4 ms (**115.3x faster**) | 4M random tokens in 260.5 ms |
+| Kasai LCP (`a^n`, `500k -> 4M`) | 1.4 -> 2.1 -> 4.4 -> **9.3 ms** | Doubling ratio `2.11x` (linear) |
+| Phrase Search (200 queries, `n=4M`) | **0.04 ms** vs KMP 1,794.3 ms (**47,635x faster**) | Amortizes SA build after ~15–25 queries |
+| Bloom Filter vs `HashSet` (`1M`, `p=1%`) | **1.14 MB** vs 62.8 MB (**54.9x smaller**) | Measured FPR `0.0102` vs `0.0100` theory |
+| MinHash LSH vs Pairwise (`6,000 ¶`) | **25.9 ms** vs 3,161.6 ms (**121.8x faster**) | `307/307` near-duplicate pairs found, 0 FP |
+| RadixTrie vs Plain Trie (`500k` words) | **108.6 MB** vs 387.2 MB (**3.57x less RAM**) | **1.37x faster** queries (`8.1` vs `11.1 ms`) |
+| Lazy Greedy vs Plain Greedy (`16k ¶`) | **15.9 ms** vs 1,926.9 ms (**122x faster**) | Byte-identical submodular selection |
+| Precise Coverage (`<=3` seeds, 100 runs) | **100/100 optimal** (worst `1.000`) | Fast greedy: `51/100` optimal (mean `0.979`, ~100x faster) |
+| Myers Diff vs LCS DP (`32k` words, `D=316`) | **0.52 ms** vs 291.8 ms (**563x faster** on similar text) | **24–52x slower** than DP on unrelated texts (`maxEdits` capped) |
+| PDF to Markdown (`1,000` pages) | **117.6 ms** (`0.12 ms/page`) | Text-stream PDFs only; image-only PDFs require OCR |
 
 ![Context Strategy Pareto](results/eval-pareto.svg)
 ![Phrase Search Scaling](results/scaling-search.svg)
 ![MinHash LSH Scaling](results/scaling-minhash.svg)
 
-### Context Quality, Hooks & Phase 6 Experiments (`./eval.sh`)
-- **Multi-hop QA (14 docs, 52 ¶, seed `493`):** At `b=220` tokens, `waterj` achieves **100% fact recall** and **100% multi-hop coverage** while cutting **83.4%** of tokens (matching Top-k BM25 recall while stripping boilerplate, adding `[file ¶n]` framing, and surfacing conflicts). `auto-elbow` cuts **92.2%** (`~55` tokens) at `75%` fact recall — ideal for quick overviews; use explicit budgets (`220+`) for tight multi-hop queries.
-- **Session Ledger (send once):** 8-turn conversation dropped from `1,317 → 506` tokens (**61.6% reduction**).
-- **Hook threshold sweep:** `minScore = 5.0` gave **100% on-topic recall / 0% off-topic false injects** on the 52-paragraph vault (lower thresholds `0.35–2.50` triggered on incidental single-word overlaps).
-- **`AnswerCheck` verification:** **100%** `FOUND` (exact), **100%** `CLOSE` (1-word altered with diff), **100%** `MISSING` (fabricated), **0** locked-file leaks.
-- **Phase 6 — Hybrid `--semantic` (5 paraphrase queries with minimal lexical overlap):** Lifted recall from **60.0% → 80.0%** (`3/5 → 4/5` facts, avg `3.29 ms`, zero external weights; optional loopback `--embed-model all-minilm` upgrades to local Ollama neural vectors).
-- **Phase 6 — Append-only `DeltaCompiler`:** Editing 1 of 10 paragraphs preserved **100.0% byte-identical prefix** (vs `21.8%` on fresh recompile) until auto-compaction at 35% churn.
-- **Phase 6 — `MerkleTree` (`water prove`):** **10/10** shared paragraphs inclusion-verified; withheld secret paragraph cryptographically proven excluded without revealing prompt contents.
+### Context Quality & Experiments (`./eval.sh`)
+
+- **Multi-hop QA (14 docs, 52 ¶, seed `493`):** At `b=220` tokens, `water` hits **100% fact recall** and **100% multi-hop coverage** with **83.4% token reduction** while stripping boilerplate, adding `[file ¶n]` framing, and surfacing conflicts. `auto-elbow` cuts **92.2%** (`~55` tok) at `75%` fact recall — best for summaries; use explicit budgets (`220+`) for multi-hop queries.
+- **Session Ledger (send once):** 8-turn conversation dropped from `1,317 -> 506` tokens (**61.6% reduction**).
+- **Hybrid `--semantic` (5 paraphrase queries):** Lifted recall from **60.0% -> 80.0%** (`3/5 -> 4/5` facts, avg `3.26 ms`, zero neural weights).
+- **Append-only `DeltaCompiler`:** Editing 1 of 10 paragraphs preserved **100.0% byte-identical prefix** (vs `21.8%` on fresh recompile) until auto-compaction at 35% churn.
+- **`AnswerCheck`:** **100%** `FOUND` (exact), **100%** `CLOSE` (1-word altered with diff), **100%** `MISSING` (fabricated), **0** locked-file leaks.
+- **`MerkleTree` (`water prove`):** **10/10** shared paragraphs inclusion-verified; withheld secret cryptographically proven excluded without revealing prompt text.
 
 ---
 
@@ -95,11 +126,10 @@ All numbers below come directly from `./bench.sh` ([results/bench.md](results/be
 
 | We DO say | We DO NOT say |
 |---|---|
-| "Holds back or seals the secrets it detects" | "Zero-leak" |
-| "Byte-identical prefix across a 1-of-10 edit: 100.0% with `DeltaCompiler`" (measured) | "Guaranteed prompt cache hits" or "10× faster LLM" |
-| "Flags conflicting versions and disagreeing numbers across files" | "Detects all contradictions" |
-| "Guarantees ≥ 31.6% of optimal (≥ 63.2% in `--precise` mode); measured 100% on 100-run suite" | "Optimal" |
-| "Source-available (FSL-1.1-MIT), free for personal and professional use" | "Open source" |
+| "Holds back or seals the structured credentials it detects" | "Zero-leak" |
+| "100.0% byte-identical prefix across a 1-of-10 edit with `DeltaCompiler`" (measured) | "Guaranteed LLM prompt cache hits" |
+| "Flags conflicting drafts and disagreeing numbers across files" | "Detects all contradictions" |
+| "Proves >= 31.6% of optimal (>= 63.2% in `--precise` mode); mean 0.979 on 500 solved runs" | "Optimal" |
 | Reproducible numbers from `./bench.sh` and `./eval.sh` with seed & dataset named | Unmeasured percentages |
 
 ---
@@ -109,12 +139,13 @@ All numbers below come directly from `./bench.sh` ([results/bench.md](results/be
 ```zsh
 ./build.sh                  # hygiene.py + javac --release 21 -Xlint:all -Werror + 291 tests (-ea)
 ./eval.sh                   # deterministic QA, hook, ledger, AnswerCheck & Phase 6 evaluation
-./bench.sh                  # algorithmic benchmarks + SVG chart export
+./bench.sh                  # algorithmic scaling benchmarks + SVG chart export
 python3 mutants.py          # mutation testing suite
 ./install.sh                # build self-contained waterj.jar and install ~/.local/bin/water
 ```
 
 ### Local REST API Examples (`water ui 18016`)
+
 Every API route requires the per-session bearer token embedded in `GET /` (`<meta name="water-token">`) and accepts only loopback `Host`/`Origin` headers:
 
 ```zsh
@@ -124,4 +155,4 @@ curl -s -H "X-Water-Token: $TOKEN" "http://127.0.0.1:18016/api/compile?budget=30
 curl -s -H "X-Water-Token: $TOKEN" "http://127.0.0.1:18016/api/conflicts"
 ```
 
-See [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [NOTICE.md](NOTICE.md) for security boundaries, CLA terms, and pinned font checksums.
+See [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [NOTICE.md](NOTICE.md) for security boundaries, contribution guidelines, and pinned font checksums.

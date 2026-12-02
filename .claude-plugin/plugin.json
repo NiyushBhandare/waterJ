@@ -1,11 +1,11 @@
 {
   "name": "water",
   "version": "2.0.0",
-  "description": "Local, deterministic AI context compiler, secret firewall, draft/number conflict radar, and citation verifier for Claude Code, T3 Code, and Codex.",
+  "description": "Local, deterministic AI context compiler, secret firewall, draft/number conflict radar, and citation verifier for Claude Desktop, Claude Code, T3 Code, Codex, and Cursor.",
   "author": {
     "name": "Niyush Bhandare"
   },
-  "license": "FSL-1.1-MIT",
+  "license": "MIT",
   "keywords": [
     "context-compiler",
     "mcp",
@@ -14,6 +14,7 @@
     "local-first",
     "obsidian",
     "claude-code",
+    "claude-desktop",
     "t3-code"
   ]
 }

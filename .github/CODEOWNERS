@@ -1,9 +1,9 @@
-# Default repository owner for all source, security, and licensing files
+# Default code owners
 * @niyushbhandare
 LICENSE @niyushbhandare
-COMMERCIAL.md @niyushbhandare
 SECURITY.md @niyushbhandare
 src/main/java/water/seal/ @niyushbhandare
 src/main/java/water/clean/Sensitive.java @niyushbhandare
 src/main/java/water/clean/Pseudonymizer.java @niyushbhandare
+src/main/java/water/ingest/RemoteFetch.java @niyushbhandare
 src/main/java/water/api/Server.java @niyushbhandare

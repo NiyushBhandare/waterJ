@@ -1,19 +1,21 @@
-# License — Functional Source License, Version 1.1, MIT Future License (FSL-1.1-MIT)
+MIT License
 
-SPDX-License-Identifier: FSL-1.1-MIT
+Copyright (c) 2026 Niyush Bhandare
 
-- **Licensor:** Niyush Bhandare
-- **Software:** waterj (Water, the Java edition)
-- **Copyright:** Copyright (c) 2026 Niyush Bhandare
-- **Change License:** MIT License (automatic conversion on the Change Date)
-- **Change Date:** Two (2) years after the release date of each published version
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-## Summary (non-binding)
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-waterj is **source-available** ("fair source") software — **free for personal and internal professional use** — under the Functional Source License, Version 1.1, MIT Future License (`FSL-1.1-MIT`).
-
-- You may read, run, modify, and use waterj freely for personal projects, study, and internal work inside any organization.
-- You may **not** offer waterj (or a derivative) as a competing commercial product, hosted service, or paid embedded component without a separate commercial license (see `COMMERCIAL.md`).
-- Each release automatically converts to the permissive MIT License exactly two years after its release date.
-
-> **Release note before publishing publicly:** Replace this summary stub with the official verbatim text from <https://fsl.software/FSL-1.1-MIT.template.md> (with Licensor `Niyush Bhandare` and copyright year `2026`) and verify any institutional coursework IP requirements before commercial licensing.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
