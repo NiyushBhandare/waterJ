@@ -1,9 +1,9 @@
 # Default code owners
-* @niyushbhandare
-LICENSE @niyushbhandare
-SECURITY.md @niyushbhandare
-src/main/java/water/seal/ @niyushbhandare
-src/main/java/water/clean/Sensitive.java @niyushbhandare
-src/main/java/water/clean/Pseudonymizer.java @niyushbhandare
-src/main/java/water/ingest/RemoteFetch.java @niyushbhandare
-src/main/java/water/api/Server.java @niyushbhandare
+* @NiyushBhandare
+LICENSE @NiyushBhandare
+SECURITY.md @NiyushBhandare
+src/main/java/water/seal/ @NiyushBhandare
+src/main/java/water/clean/Sensitive.java @NiyushBhandare
+src/main/java/water/clean/Pseudonymizer.java @NiyushBhandare
+src/main/java/water/ingest/RemoteFetch.java @NiyushBhandare
+src/main/java/water/api/Server.java @NiyushBhandare

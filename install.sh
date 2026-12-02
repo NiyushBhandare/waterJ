@@ -5,7 +5,7 @@ set -euo pipefail
 
 INSTALL_DIR="${WATERJ_INSTALL_DIR:-$HOME/.local/share/waterj}"
 BIN_DIR="${WATERJ_BIN_DIR:-$HOME/.local/bin}"
-REPO="${WATERJ_REPO:-}"
+REPO="${WATERJ_REPO:-NiyushBhandare/waterJ}"
 REF="${WATERJ_REF:-main}"
 
 if [ "${1:-}" = "--uninstall" ]; then
@@ -52,7 +52,8 @@ fi
 
 printf "Building waterj.jar (JDK %s)...\n" "$JAVA_MAJOR"
 mkdir -p "$TMP_DIR/classes"
-javac --release 21 -d "$TMP_DIR/classes" $(find "$SRC_ROOT/src/main/java" -name '*.java')
+find "$SRC_ROOT/src/main/java" -name '*.java' > "$TMP_DIR/sources.txt"
+javac --release 21 -d "$TMP_DIR/classes" @"$TMP_DIR/sources.txt"
 cp -r "$SRC_ROOT/src/main/resources/." "$TMP_DIR/classes/"
 jar --create --file "$TMP_DIR/waterj.jar" --main-class water.cli.Cli -C "$TMP_DIR/classes" .
 

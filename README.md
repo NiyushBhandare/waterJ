@@ -1,5 +1,7 @@
 # water (`waterj`)
 
+[![CI](https://github.com/NiyushBhandare/waterJ/actions/workflows/ci.yml/badge.svg)](https://github.com/NiyushBhandare/waterJ/actions/workflows/ci.yml)
+
 **A local, zero-dependency context compiler, privacy firewall, and citation verifier for AI workflows.**
 
 Compresses anything from a small notes folder to a **1 GB / 175,000-file archive** into minimal, grounded context in seconds — holds back or seals secrets in RAM, flags clashing drafts and disagreeing numbers before anything leaves your machine, and verifies every AI quote and `[file ¶n]` citation in ~3 ms.
@@ -15,11 +17,24 @@ Compresses anything from a small notes folder to a **1 GB / 175,000-file archive
 
 ## Install & Plug Into Claude Code / Claude Desktop / Cursor in 20 Seconds
 
-Requires **JDK 21+** (no Maven, no Gradle, no external runtime):
+Requires **JDK 21+** (no Maven, no Gradle, no external runtime).
+
+**One-line terminal install (macOS & Linux):**
 
 ```zsh
-./install.sh
-echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
+curl -fsSL https://raw.githubusercontent.com/NiyushBhandare/waterJ/main/install.sh | bash
+```
+
+Or from a local clone:
+
+```zsh
+git clone https://github.com/NiyushBhandare/waterJ.git && cd waterJ && ./install.sh
+```
+
+Then configure your library and plug into your AI tools (uninstall anytime with `curl -fsSL https://raw.githubusercontent.com/NiyushBhandare/waterJ/main/install.sh | bash -s -- --uninstall`):
+
+```zsh
+export PATH="$HOME/.local/bin:$PATH"
 water config library ~/Notes
 water init-agent --global
 ```
